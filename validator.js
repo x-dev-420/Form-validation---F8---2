@@ -1,9 +1,7 @@
 
-function Validator(formSelector, options) {
-    //Gan gia tri mac dinh cho tham so (ES5)
-    if(!options) {
-        options = {}
-    }
+function Validator(formSelector) {
+    var _this = this
+    var formRules = {}
 
     function getParent(element, selector) {
         while (element.parentElement) {
@@ -14,7 +12,6 @@ function Validator(formSelector, options) {
         }
     }
 
-    var formRules = {}
 
     /**
      * Quy uoc tao rule
@@ -77,10 +74,11 @@ function Validator(formSelector, options) {
         function handleValidate(event) {
             var rules = formRules[event.target.name]
             var errorMessage
-            rules.find (function(rule) {
+
+            for (var rule of rules) {
                 errorMessage = rule(event.target.value)
-                return errorMessage
-            })
+                if (errorMessage) break
+            }
 
             // Neu co loi thi hien thi message loi ra UI
             if (errorMessage) {
@@ -112,6 +110,7 @@ function Validator(formSelector, options) {
         }  
     }
 
+
     // Xu ly hanh vi submit form
     formElement.onsubmit = function(event) {
         event.preventDefault()
@@ -127,7 +126,7 @@ function Validator(formSelector, options) {
 
         // Khi khong co loi thi submit form
         if (isValid) {
-            if (typeof options.onSubmit === 'function') {
+            if (typeof _this.onSubmit === 'function') {
                 var enableInputs = formElement.querySelectorAll('[name]')
                 var formValues = Array.from(enableInputs).reduce(function(values, input) {
                     
@@ -157,7 +156,7 @@ function Validator(formSelector, options) {
 
 
                 //Goi lai ham onSubmit va tra ve kem gia tri cua form
-                options.onSubmit(formValues)
+                _this.onSubmit(formValues)
             } else {
                 formElement.submit()
             }
